@@ -1,0 +1,2954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dice Masters Control Panel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --bg-soft: #10131c;
+      --bg-softer: #171a24;
+      --accent: #ffbe3d;
+      --accent-soft: rgba(255, 190, 61, 0.12);
+      --accent-strong: #ff8a3d;
+      --line: #25293a;
+      --text: #f4f4f7;
+      --text-muted: #9aa0b5;
+      --danger: #ff5c7b;
+      --radius: 14px;
+      --shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
+      font-size: 1.2rem; /* 20% bigger text globally */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1b2037 0, #05060a 50%, #05060a 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      height: 100vh;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 72px minmax(0, 1fr);
+      }
+      .sidebar-title,
+      .nav-link-label {
+        display: none;
+      }
+      .sidebar-header {
+        justify-content: center;
+      }
+      .sidebar {
+        padding: 16px 8px;
+      }
+    }
+
+    .sidebar {
+      background: radial-gradient(circle at top left, #2b304b 0, #0b0c10 55%);
+      border-right: 1px solid #25293a;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: var(--shadow);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .sidebar-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: conic-gradient(from 210deg, var(--accent), #ff5c7b, #4fd1c5, var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #05060a;
+      font-weight: 800;
+    }
+
+    .sidebar-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .sidebar-title span:first-child {
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .sidebar-title strong {
+      font-size: 1.1rem;
+    }
+
+    .nav {
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-section-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      margin: 12px 8px 2px;
+    }
+
+    .nav-link {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      background: transparent;
+      transition: background 0.16s ease, border 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    }
+
+    .nav-link-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .nav-link.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #020208;
+      border-color: rgba(0, 0, 0, 0.2);
+      transform: translateX(2px);
+    }
+    .nav-link.active .nav-link-icon {
+      background: rgba(0, 0, 0, 0.18);
+    }
+
+    .nav-link:not(.active):hover {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(255, 255, 255, 0.06);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      border-radius: 16px;
+      padding: 10px 10px;
+      background: linear-gradient(135deg, rgba(255, 190, 61, 0.1), rgba(88, 101, 242, 0.08));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .sidebar-footer strong {
+      color: var(--accent);
+    }
+
+    .main {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-title {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .topbar-title h1 {
+      font-size: 1.35rem;
+      letter-spacing: 0.04em;
+    }
+
+    .topbar-title span {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-small {
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+    }
+
+    .btn-outline {
+      font-size: 0.8rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .content {
+      flex: 1;
+      border-radius: 18px;
+      background: radial-gradient(circle at top, #20263a 0, #0a0b10 50%);
+      border: 1px solid #25293a;
+      padding: 14px 14px 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .view {
+      display: none;
+      height: 100%;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .view-inner {
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      row-gap: 10px;
+    }
+
+    .view-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .view-header h2 {
+      font-size: 1.1rem;
+    }
+
+    .view-header p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .view-body {
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .grid-2 {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr);
+    }
+
+    @media (max-width: 1000px) {
+      .grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: var(--bg-soft);
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .card-header-row h3 {
+      font-size: 0.95rem;
+    }
+
+    .card-header-row small {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .chip {
+      font-size: 0.7rem;
+      border-radius: 999px;
+      padding: 2px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-muted);
+    }
+
+    .chip-accent {
+      border-color: rgba(255, 190, 61, 0.6);
+      color: var(--accent);
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .stat-box {
+      background: var(--bg-softer);
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      padding: 6px 8px;
+      min-width: 90px;
+    }
+
+    .stat-box label {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 3px;
+    }
+
+    .stat-box strong {
+      font-size: 1rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .field label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      border-radius: 9px;
+      border: 1px solid #272b3a;
+      background: #060711;
+      color: var(--text);
+      padding: 6px 8px;
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: #4d5365;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(255, 190, 61, 0.4);
+    }
+
+    textarea {
+      resize: vertical;
+      max-height: 160px;
+      min-height: 60px;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #05060a;
+      font-weight: 600;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-muted);
+    }
+
+    .btn-danger {
+      background: rgba(255, 92, 123, 0.15);
+      border: 1px solid rgba(255, 92, 123, 0.5);
+      color: #ffd2dd;
+    }
+
+    .btn-xs {
+      padding: 3px 8px;
+      font-size: 0.72rem;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .help-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 1000px) {
+      .split {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .list {
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #060711;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .list-item {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    .list-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+    }
+
+    .list-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: radial-gradient(circle at top, #374151, #02040a);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 4px;
+    }
+    .list-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .list-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .list-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #ffffff;
+      letter-spacing: 0.03em;
+    }
+
+    .list-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+	.rank-no-cost {
+	background-color: rgba(255, 0, 0, 0.18) !important;
+	}
+
+    .list-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-top: 2px;
+      font-size: 0.7rem;
+    }
+
+    .list-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .detail-panel {
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--bg-softer);
+      padding: 8px 10px;
+      max-height: 320px;
+      overflow-y: auto;
+      font-size: 0.82rem;
+    }
+
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+      align-items: flex-start;
+    }
+
+    .detail-header h3 {
+      font-size: 1.15rem;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    .detail-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .detail-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .detail-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .detail-section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .detail-list {
+      list-style: none;
+      display: grid;
+      gap: 3px;
+    }
+
+    .detail-list span.label {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-right: 4px;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .table-wrap {
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #060711;
+      max-height: 280px;
+      overflow: auto;
+    }
+  .char-detail-header {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .char-detail-media {
+    flex-shrink: 0;
+  }
+
+  .char-detail-media img,
+  .char-detail-media div {
+    max-width: 200px;
+  }
+
+  .char-detail-summary {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .char-detail-charts {
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 900px) {
+    .char-detail-header {
+      flex-direction: column;
+    }
+
+    .char-detail-media img,
+    .char-detail-media div {
+      max-width: 100%;
+    }
+  }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    th, td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      text-align: left;
+    }
+
+    thead {
+      background: #090b14;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .team-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .team-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 3px 7px;
+      font-size: 0.75rem;
+    }
+
+    .team-chip button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+      padding: 0;
+    }
+
+    .list-small {
+      max-height: 150px;
+      margin-top: 4px;
+    }
+
+    /* Spotlight card (already enlarged previously, plus 50% bump) */
+    .carousel {
+      margin-top: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: radial-gradient(circle at top left, rgba(255,190,61,0.16), rgba(6,7,17,0.95));
+      padding: 20px 20px;
+      min-height: 360px; /* 50% bigger than earlier */
+      display: flex;
+      align-items: stretch;
+      cursor: pointer;
+    }
+
+    .carousel-slide {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 20px;
+      align-items: center;
+      width: 100%;
+    }
+
+    @media (max-width: 700px) {
+      .carousel-slide {
+        grid-template-columns: 180px minmax(0, 1fr);
+      }
+    }
+
+    .carousel-image-wrap {
+      width: 270px;
+      height: 270px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: radial-gradient(circle at top, #374151, #02040a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 6px;
+    }
+
+    .carousel-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .carousel-meta h4 {
+      font-size: 1.12rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .carousel-meta-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .carousel-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+      font-size: 0.74rem;
+    }
+
+    .carousel-stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.8rem;
+    }
+
+    .carousel-stat {
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+
+    .carousel-footer {
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .carousel-ability {
+      margin-top: 6px;
+      font-size: 0.95rem; /* bigger ability text in spotlight */
+      line-height: 1.35;
+      color: var(--text);
+      max-height: 3.6em;
+      overflow: hidden;
+    }
+
+    .ability-highlight {
+      margin: 6px 0 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: linear-gradient(135deg, rgba(255,190,61,0.16), rgba(6,7,17,0.96));
+      font-size: 0.85rem;
+      line-height: 1.35;
+    }
+    .carousel-stats-block {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .carousel-meta-extra {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: grid;
+      gap: 2px;
+    }
+
+    .ability-highlight-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .ability-highlight-body {
+      white-space: pre-line;
+      font-size: 0.95rem; /* bigger card text / ability */
+    }
+
+    .char-tabs {
+      margin: 8px 0 10px;
+      display: inline-flex;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 3px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .char-tab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-muted);
+      transition: background 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .char-tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #05060a;
+      font-weight: 600;
+    }
+
+    .char-tab {
+      display: none;
+    }
+
+    .char-tab.active {
+      display: block;
+    }
+
+    /* pie chart containers */
+    .pie-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .pie-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">DM</div>
+      <div class="sidebar-title">
+        <span>Tracker</span>
+        <strong>Dice Masters</strong>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-section-label">Views</div>
+      <button class="nav-link active" data-view="dashboard">
+        <div class="nav-link-icon">📊</div>
+        <span class="nav-link-label">Dashboard</span>
+      </button>
+      <button class="nav-link" data-view="characters">
+        <div class="nav-link-icon">🎴</div>
+        <span class="nav-link-label">Characters</span>
+      </button>
+      <button class="nav-link" data-view="players">
+        <div class="nav-link-icon">👤</div>
+        <span class="nav-link-label">Players</span>
+      </button>
+      <button class="nav-link" data-view="matches">
+        <div class="nav-link-icon">⚔️</div>
+        <span class="nav-link-label">Matches</span>
+      </button>
+	  <button class="nav-link" data-view="rankings">
+  <div class="nav-link-icon">🏅</div>
+  <span class="nav-link-label">Rankings</span>
+</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <strong>Local only.</strong> Everything is saved in your browser.
+      Export JSON from the dashboard for backups.
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-title">
+        <h1 id="topbarTitle">Dashboard</h1>
+        <span id="topbarSubtitle">Overview of your Dice Masters database.</span>
+      </div>
+      <div class="topbar-right">
+        <div class="pill-small" id="globalCountsPill">0 chars • 0 players • 0 matches</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- DASHBOARD -->
+      <section class="view active" id="view-dashboard">
+        <div class="view-inner">
+          <div class="view-header">
+            <div>
+              <h2>Control Panel</h2>
+              <p>High-level stats plus quick export / import.</p>
+            </div>
+            <div class="actions-row">
+              <button class="btn-outline" id="exportBtn">📤 Export JSON</button>
+              <button class="btn-outline" id="importBtn">📥 Import JSON</button>
+            </div>
+          </div>
+          <div class="view-body">
+            <div class="grid grid-2">
+              <div class="card">
+                <div class="card-header-row">
+                  <div>
+                    <h3>Totals</h3>
+                    <small>Counts & overview.</small>
+                  </div>
+                  <span class="chip chip-accent">Live from localStorage</span>
+                </div>
+                <div class="stats-row" id="dashboardStats"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header-row">
+                  <div>
+                    <h3>Backup / Restore</h3>
+                    <small>Copy, paste, and you're safe.</small>
+                  </div>
+                </div>
+                <textarea id="jsonArea"
+                  style="width:100%;margin-top:4px;border-radius:10px;border:1px solid #2b3042;background:#05060e;color:var(--text);font-size:0.8rem;padding:6px 8px;min-height:120px;resize:vertical;"
+                  placeholder="Click Export to fill this with JSON, or paste JSON and press Import."></textarea>
+                <p class="help-text" style="margin-top:4px;">
+                  Import replaces all current data (characters, players, matches). Export just copies the current state.
+                </p>
+              </div>
+            </div>
+
+            <!-- Spotlight -->
+            <div class="card" style="margin-top:10px;">
+              <div class="card-header-row">
+                <div>
+                  <h3>Character Spotlight</h3>
+                  <small>Rotates randomly through all characters every 10 seconds.</small>
+                </div>
+              </div>
+              <div id="characterCarousel" class="carousel">
+                <div class="muted">Add characters to see the spotlight.</div>
+              </div>
+            </div>
+
+            <div class="grid grid-2" style="margin-top:10px;">
+              <div class="card">
+                <div class="card-header-row">
+                  <div>
+                    <h3>Top Characters</h3>
+                    <small>By win percentage (min 3 games).</small>
+                  </div>
+                </div>
+                <div class="table-wrap" id="dashboardTopCharacters"></div>
+              </div>
+              <div class="card">
+                <div class="card-header-row">
+                  <div>
+                    <h3>Top Players</h3>
+                    <small>Overall performance (min 3 games).</small>
+                  </div>
+                </div>
+                <div class="table-wrap" id="dashboardTopPlayers"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHARACTERS -->
+      <section class="view" id="view-characters">
+        <div class="view-inner">
+          <div class="view-header">
+            <div>
+              <h2>Characters</h2>
+              <p>Add/edit cards and inspect detailed stats.</p>
+            </div>
+            <div class="actions-row">
+              <button class="btn btn-primary" id="characterNewBtn">+ New Character</button>
+            </div>
+          </div>
+          <div class="view-body">
+            <!-- Sub-tabs -->
+            <div class="char-tabs">
+              <button class="char-tab-btn active" data-char-tab="create">Create / Edit</button>
+              <button class="char-tab-btn" data-char-tab="library">Character Library</button>
+            </div>
+
+            <!-- CREATE TAB -->
+            <div class="char-tab active" id="charTab-create">
+              <div class="card">
+                <div class="card-header-row">
+                  <div>
+                    <h3 id="characterFormTitle">Create Character</h3>
+                    <small>Title + subtitle should match the actual card.</small>
+                  </div>
+                  <span class="chip" id="characterCountChip">0 characters</span>
+                </div>
+                <form id="characterForm">
+                  <input type="hidden" id="charId" />
+                  <div class="form-row">
+                    <div class="field">
+                      <label>Name</label>
+                      <input id="charName" required placeholder="Spider-Man" />
+                    </div>
+                    <div class="field">
+                      <label>Subtitle / Version</label>
+                      <input id="charSubtitle" required placeholder="Web-Slinger" />
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="field">
+                      <label>Affiliation</label>
+                      <input id="charAffiliation" placeholder="Avengers, Justice League..." />
+                    </div>
+                    <div class="field">
+                      <label>Cost / Energy</label>
+                      <input id="charCost" placeholder="4 Fist, 3 Bolt, etc." />
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="field">
+                      <label>Attack (levels)</label>
+                      <input id="charAttack" placeholder="2 / 3 / 5" />
+                    </div>
+                    <div class="field">
+                      <label>Defense (levels)</label>
+                      <input id="charDefense" placeholder="2 / 3 / 5" />
+                    </div>
+                    <div class="field">
+                      <label>Fielding (levels)</label>
+                      <input id="charFielding" placeholder="0 / 1 / 2" />
+                    </div>
+                    <div class="field">
+                      <label>Dice Count</label>
+                      <input id="charDice" type="number" min="1" max="20" placeholder="4" />
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="field">
+                      <label>Image URL (optional)</label>
+                      <input id="charImageUrl" placeholder="https://example.com/image.jpg" />
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="field">
+                      <label>Card Text / Ability</label>
+                      <textarea id="charAbility" placeholder="Paste rules text here."></textarea>
+                    </div>
+                    <div class="field">
+                      <label>Notes (optional)</label>
+                      <textarea id="charNotes" placeholder="Combos, reminders, etc."></textarea>
+                    </div>
+                  </div>
+                  <div class="actions-row">
+                    <button type="submit" class="btn btn-primary">Save Character</button>
+                    <button type="button" class="btn btn-ghost" id="charClearBtn">Clear</button>
+                  </div>
+                  <p class="help-text" style="margin-top:4px;">
+                    If you save a character with the same name + subtitle as an existing one, you'll be asked to confirm.
+                  </p>
+                </form>
+              </div>
+            </div>
+
+            <!-- LIBRARY TAB -->
+            <div class="char-tab" id="charTab-library">
+              <div class="card">
+                <!-- search moved to top center -->
+                <div class="card-header-row" style="flex-direction:column;align-items:center;text-align:center;gap:6px;">
+                  <div>
+                    <h3>Character Library</h3>
+                    <small>Search and click a character to inspect.</small>
+                  </div>
+                  <div class="field" style="max-width:260px;width:100%;align-items:center;">
+                    <label style="text-align:center;">Search</label>
+                    <input id="charSearch" placeholder="Name / subtitle / affiliation" style="text-align:center;" />
+                  </div>
+                </div>
+                    <!-- Character list full-width -->
+    <div class="list" id="charList">
+      <div class="muted" style="padding:6px 8px;">No characters yet.</div>
+    </div>
+
+    <!-- Character detail full-width below the list -->
+    <div class="detail-panel" id="charDetail" style="display:none; margin-top:12px;"></div>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- PLAYERS -->
+      <section class="view" id="view-players">
+        <div class="view-inner">
+          <div class="view-header">
+            <div>
+              <h2>Players</h2>
+              <p>Store player profiles and see how they perform.</p>
+            </div>
+            <div class="actions-row">
+              <button class="btn btn-primary" id="playerNewBtn">+ New Player</button>
+            </div>
+          </div>
+          <div class="view-body">
+            <!-- STACKED LAYOUT: create player on top, player list below -->
+            <div class="card">
+              <div class="card-header-row">
+                <div>
+                  <h3 id="playerFormTitle">Create Player</h3>
+                  <small>Names can be real names or screen names.</small>
+                </div>
+                <span class="chip" id="playerCountChip">0 players</span>
+              </div>
+              <form id="playerForm">
+                <input type="hidden" id="playerId" />
+                <div class="form-row">
+                  <div class="field">
+                    <label>Name</label>
+                    <input id="playerName" required placeholder="Lincoln" />
+                  </div>
+                  <div class="field">
+                    <label>Nickname / Handle</label>
+                    <input id="playerNickname" placeholder="@YourHandle" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="field">
+                    <label>Notes</label>
+                    <textarea id="playerNotes" placeholder="Playstyle, favorite affiliations, etc."></textarea>
+                  </div>
+                </div>
+                <div class="actions-row">
+                  <button type="submit" class="btn btn-primary">Save Player</button>
+                  <button type="button" class="btn btn-ghost" id="playerClearBtn">Clear</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card" style="margin-top:12px;">
+              <div class="card-header-row">
+                <div>
+                  <h3>Player List</h3>
+                  <small>Click a player to see stats & recent matches.</small>
+                </div>
+              </div>
+              <div class="grid" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr);gap:8px;">
+                <div class="list" id="playerList">
+                  <div class="muted" style="padding:6px 8px;">No players yet.</div>
+                </div>
+                <div class="detail-panel" id="playerDetail" style="display:none;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MATCHES -->
+      <section class="view" id="view-matches">
+        <div class="view-inner">
+          <div class="view-header">
+            <div>
+              <h2>Matches</h2>
+              <p>Log games, build teams via search, and update stats automatically.</p>
+            </div>
+            <div class="actions-row">
+              <button class="btn btn-primary" id="matchNewBtn">+ New Match</button>
+            </div>
+          </div>
+          <div class="view-body">
+            <div class="grid grid-2">
+              <div class="card">
+                <div class="card-header-row">
+                  <div>
+                    <h3 id="matchFormTitle">Record Match</h3>
+                    <small>Select players, build teams, log outcome.</small>
+                  </div>
+                  <span class="chip" id="matchCountChip">0 matches</span>
+                </div>
+                <form id="matchForm">
+                  <input type="hidden" id="matchId" />
+                  <div class="form-row">
+                    <div class="field">
+                      <label>Player A</label>
+                      <select id="matchPlayerA" required></select>
+                    </div>
+                    <div class="field">
+                      <label>Player B</label>
+                      <select id="matchPlayerB" required></select>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="field">
+                      <label>Team A – Search & Add</label>
+                      <input id="teamASearch" placeholder="Search characters to add..." />
+                      <div class="list list-small" id="teamASearchResults" style="display:none;"></div>
+                      <input type="hidden" id="teamAIds" />
+                      <div class="team-chips" id="teamAChips"></div>
+                      <div class="field" style="margin-top:4px;">
+                        <label>Key Character (Team A)</label>
+                        <select id="matchKeyA">
+                          <option value="">None</option>
+                        </select>
+                      </div>
+                      <p class="help-text">Click a search result to add it. Key character gets 10% extra weight for that player’s stats with this character.</p>
+                    </div>
+                    <div class="field">
+                      <label>Team B – Search & Add</label>
+                      <input id="teamBSearch" placeholder="Search characters to add..." />
+                      <div class="list list-small" id="teamBSearchResults" style="display:none;"></div>
+                      <input type="hidden" id="teamBIds" />
+                      <div class="team-chips" id="teamBChips"></div>
+                      <div class="field" style="margin-top:4px;">
+                        <label>Key Character (Team B)</label>
+                        <select id="matchKeyB">
+                          <option value="">None</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="field">
+                      <label>Winner</label>
+                      <select id="matchWinner" required>
+                        <option value="">Select winner</option>
+                        <option value="A">Player A</option>
+                        <option value="B">Player B</option>
+                        <option value="Draw">Draw</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Game Mode</label>
+                      <input id="matchMode" placeholder="Standard, Draft, Casual..." />
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="field">
+                      <label>Lives / Victory Condition</label>
+                      <input id="matchLives" placeholder="20 life, best-of-3, etc." />
+                    </div>
+                    <div class="field">
+                      <label>Date & Time</label>
+                      <input id="matchDate" type="datetime-local" />
+                      <span class="help-text">Blank = use current time.</span>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="field">
+                      <label>Notes</label>
+                      <textarea id="matchNotes" placeholder="Highlight moments, special rulings, etc."></textarea>
+                    </div>
+                  </div>
+
+                  <div class="actions-row">
+                    <button type="submit" class="btn btn-primary">Save Match</button>
+                    <button type="button" class="btn btn-ghost" id="matchClearBtn">Clear</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-header-row">
+                  <div>
+                    <h3>Match History</h3>
+                    <small>Newest matches first.</small>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table id="matchTable">
+                    <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Players</th>
+                      <th>Winner</th>
+                      <th>Mode</th>
+                      <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td colspan="5" class="muted">No matches yet.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- RANKINGS -->
+      <section class="view" id="view-rankings">
+        <div class="view-inner">
+          <div class="view-header">
+            <div>
+              <h2>Rankings</h2>
+              <p>Leaderboard of all characters using your custom score.</p>
+            </div>
+          </div>
+          <div class="view-body">
+            <div class="card">
+              <div class="card-header-row">
+                <div>
+                  <h3>Character Leaderboard</h3>
+                  <small>Higher score = better performance and usage.</small>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="rankingsTable">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Character</th>
+                      <th>Games</th>
+                      <th>Record</th>
+                      <th>Win%</th>
+                      <th>Score</th>
+                      <th>Key Uses</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rankingsTableBody">
+                    <tr><td colspan="7" class="muted">No characters yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  const STORAGE_KEY = "dm_tracker_new_ui_v2";
+  const state = loadState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { characters: [], players: [], matches: [] };
+      const parsed = JSON.parse(raw);
+      return {
+        characters: parsed.characters || [],
+        players: parsed.players || [],
+        matches: parsed.matches || []
+      };
+    } catch {
+      return { characters: [], players: [], matches: [] };
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    renderAll();
+  }
+
+  function generateId(prefix) {
+    return prefix + "_" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
+  }
+
+  /* NAV */
+  const navLinks = document.querySelectorAll(".nav-link");
+    const views = {
+    dashboard: document.getElementById("view-dashboard"),
+    characters: document.getElementById("view-characters"),
+    players: document.getElementById("view-players"),
+    matches: document.getElementById("view-matches"),
+    rankings: document.getElementById("view-rankings")
+  };
+  const topbarTitle = document.getElementById("topbarTitle");
+  const topbarSubtitle = document.getElementById("topbarSubtitle");
+  const globalCountsPill = document.getElementById("globalCountsPill");
+
+    const viewMeta = {
+    dashboard: { title: "Dashboard",  subtitle: "Overview of your Dice Masters database." },
+    characters: { title: "Characters", subtitle: "Manage cards and see per-character performance." },
+    players: { title: "Players",     subtitle: "Track who plays and how well." },
+    matches: { title: "Matches",     subtitle: "Record games and feed the stats engine." },
+    rankings: { title: "Rankings",   subtitle: "Leaderboard of all characters using your custom score." }
+  };
+
+  navLinks.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const viewKey = btn.dataset.view;
+      navLinks.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      Object.values(views).forEach(v => v.classList.remove("active"));
+      views[viewKey].classList.add("active");
+      topbarTitle.textContent = viewMeta[viewKey].title;
+      topbarSubtitle.textContent = viewMeta[viewKey].subtitle;
+    });
+  });
+
+  function goToCharactersAndShow(id) {
+    const btn = Array.from(navLinks).find(b => b.dataset.view === "characters");
+    if (btn) btn.click();
+    activateCharTab("library");
+    showCharacterDetail(id);
+  }
+
+  /* CHARACTER SUB-TABS */
+  function activateCharTab(which) {
+    const createTab = document.getElementById("charTab-create");
+    const libraryTab = document.getElementById("charTab-library");
+    const buttons = document.querySelectorAll(".char-tab-btn");
+
+    buttons.forEach(b => {
+      b.classList.toggle("active", b.dataset.charTab === which);
+    });
+
+    createTab.classList.toggle("active", which === "create");
+    libraryTab.classList.toggle("active", which === "library");
+  }
+
+  document.querySelectorAll(".char-tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activateCharTab(btn.dataset.charTab);
+    });
+  });
+
+  /* PIE CHART HELPER (for win% stats) */
+  function renderPieChart(canvas, wins, losses, draws) {
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const total = wins + losses + draws;
+    const size = canvas.width;
+    const radius = size / 2 - 4;
+    const cx = size / 2;
+    const cy = size / 2;
+
+    ctx.clearRect(0, 0, size, size);
+
+    if (!total) {
+      // no games: draw a muted ring
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = "#222530";
+      ctx.fill();
+      return;
+    }
+
+    const segments = [
+      { value: wins, color: "#22c55e" },  // green-ish
+      { value: losses, color: "#ef4444" }, // red-ish
+      { value: draws, color: "#9ca3af" }  // grey
+    ];
+
+    let startAngle = -Math.PI / 2;
+    segments.forEach(seg => {
+      if (!seg.value) return;
+      const angle = (seg.value / total) * Math.PI * 2;
+      const endAngle = startAngle + angle;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius, startAngle, endAngle);
+      ctx.closePath();
+      ctx.fillStyle = seg.color;
+      ctx.fill();
+      startAngle = endAngle;
+    });
+
+    // inner hole for donut look
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 0.55, 0, Math.PI * 2);
+    ctx.fillStyle = "#05060a";
+    ctx.fill();
+  }
+
+  /* STATS HELPERS */
+  function computeCharacterStats(charId) {
+    let games = 0, wins = 0, losses = 0, draws = 0;
+    const byPlayer = {};
+    state.matches.forEach(m => {
+      const teamA = m.teamA || [];
+      const teamB = m.teamB || [];
+      const inA = teamA.includes(charId);
+      const inB = teamB.includes(charId);
+      if (!inA && !inB) return;
+      games++;
+
+      let playerName = "Unknown";
+      if (inA && m.playerAName) playerName = m.playerAName;
+      if (inB && m.playerBName) playerName = m.playerBName;
+      if (!byPlayer[playerName]) byPlayer[playerName] = { games: 0, wins: 0, losses: 0, draws: 0 };
+      byPlayer[playerName].games++;
+
+      if (m.winner === "A") {
+        if (inA) { wins++; byPlayer[playerName].wins++; }
+        if (inB) { losses++; byPlayer[playerName].losses++; }
+      } else if (m.winner === "B") {
+        if (inB) { wins++; byPlayer[playerName].wins++; }
+        if (inA) { losses++; byPlayer[playerName].losses++; }
+      } else {
+        draws++;
+        byPlayer[playerName].draws++;
+      }
+    });
+    const winPct = games > 0 ? (wins / games) * 100 : 0;
+    return { games, wins, losses, draws, winPct, byPlayer };
+  }
+  // Extra spotlight info: most recent player & suggested partner character
+  function getCharacterSpotlightExtras(charId) {
+    let lastUsageDate = null;
+    let lastUsagePlayerId = null;
+
+    const synergy = {}; // otherCharId -> { games, wins }
+
+    state.matches.forEach(m => {
+      const sides = [
+        { side: "A", team: m.teamA || [], player: m.playerA },
+        { side: "B", team: m.teamB || [], player: m.playerB }
+      ];
+
+      sides.forEach(s => {
+        if (!s.team.includes(charId)) return;
+
+        // track most recent player to use this character
+        const d = new Date(m.date || m.createdAt || 0);
+        if (!lastUsageDate || d > lastUsageDate) {
+          lastUsageDate = d;
+          lastUsagePlayerId = s.player;
+        }
+
+        // track synergy with teammates on the same side
+        s.team.forEach(otherId => {
+          if (otherId === charId) return;
+          if (!synergy[otherId]) synergy[otherId] = { games: 0, wins: 0 };
+          synergy[otherId].games++;
+
+          const sideWon =
+            (m.winner === "A" && s.side === "A") ||
+            (m.winner === "B" && s.side === "B");
+          if (sideWon) synergy[otherId].wins++;
+        });
+      });
+    });
+
+    let recentPlayerName = null;
+    if (lastUsagePlayerId) {
+      const p = state.players.find(p => p.id === lastUsagePlayerId);
+      recentPlayerName = p ? p.name : "Unknown player";
+    }
+
+    let suggestedChar = null;
+    let bestScore = 0;
+
+    Object.entries(synergy).forEach(([otherId, s]) => {
+      if (!s.games) return;
+      // require at least 2 games together so we’re not guessing off 1 game
+      if (s.games < 2) return;
+      const winRate = s.wins / s.games;
+      const score = s.games * winRate; // weight by both success and volume
+      if (score > bestScore) {
+        const c2 = state.characters.find(c => c.id === otherId);
+        if (c2) {
+          bestScore = score;
+          suggestedChar = {
+            id: otherId,
+            name: c2.name,
+            subtitle: c2.subtitle,
+            games: s.games,
+            wins: s.wins,
+            winPct: winRate * 100
+          };
+        }
+      }
+    });
+
+    return { recentPlayerName, suggestedChar };
+  }
+  // Count how many times this character has been used as Key Character
+  function computeCharacterKeyUses(charId) {
+    let keyUses = 0;
+    state.matches.forEach(m => {
+      if (m.keyA === charId) keyUses++;
+      if (m.keyB === charId) keyUses++;
+    });
+    return keyUses;
+  }
+// Build a row for rankings, including your custom score.
+// Base: score = (winRate / cost) * 5 + (wins - losses) + (0.75 * keyUses)
+// Plus a "volume" modifier based on games played
+function getCharacterRankingRow(c) {
+  const s = computeCharacterStats(c.id);
+  const rawCost = c.cost ? parseFloat(c.cost) : 0;
+  const costVal = isNaN(rawCost) || rawCost <= 0 ? 1 : rawCost; // avoid divide-by-zero
+  const winRate = s.games > 0 ? (s.wins / s.games) : 0;
+  const keyUses = computeCharacterKeyUses(c.id);
+
+  const efficiency = winRate / costVal;
+  const netWins = s.wins - s.losses;
+
+  // Volume modifier ("sinker" or bonus) based on total games
+  let volumeModifier = 0;
+  if (s.games === 0) {
+    volumeModifier = -5;
+  } else if (s.games === 1) {
+    volumeModifier = -3.5;
+  } else if (s.games === 2) {
+    volumeModifier = -1;
+  } else if (s.games >= 50) {
+    volumeModifier = 1.25;
+  } else if (s.games >= 25) {
+    volumeModifier = 1;
+  } else if (s.games >= 5) {
+    volumeModifier = 0.5;
+  }
+  // games 3 or 4 => volumeModifier stays 0
+
+  const score = (efficiency * 5) + netWins + (0.75 * keyUses) + volumeModifier;
+
+  return {
+    id: c.id,
+    name: c.name,
+    subtitle: c.subtitle,
+    games: s.games,
+    wins: s.wins,
+    losses: s.losses,
+    draws: s.draws,
+    winPct: s.winPct,
+    costVal,
+    keyUses,
+    score
+  };
+}
+
+
+
+
+  // KEY CHARACTER WEIGHTING for player-specific character stats
+  function computeCharacterPlayerStats(charId, playerId) {
+    let games = 0, wins = 0, losses = 0, draws = 0;
+
+    state.matches.forEach(m => {
+      const teamA = m.teamA || [];
+      const teamB = m.teamB || [];
+      const isA = m.playerA === playerId;
+      const isB = m.playerB === playerId;
+      if (!isA && !isB) return;
+
+      const team = isA ? teamA : teamB;
+      if (!team.includes(charId)) return;
+
+      let weight = 1;
+      // 10% more weight if this char is key character for that player
+      if ((isA && m.keyA === charId) || (isB && m.keyB === charId)) {
+        weight = 1.1;
+      }
+
+      games += weight;
+
+      if (m.winner === "Draw") {
+        draws += weight;
+      } else {
+        const isWinner = (m.winner === "A" && isA) || (m.winner === "B" && isB);
+        const isLoser  = (m.winner === "A" && isB) || (m.winner === "B" && isA);
+        if (isWinner) wins += weight;
+        else if (isLoser) losses += weight;
+        else draws += weight;
+      }
+    });
+
+    const winPct = games > 0 ? (wins / games) * 100 : 0;
+    return { games, wins, losses, draws, winPct };
+  }
+
+  function computePlayerStats(playerId) {
+    const matches = state.matches.filter(m => m.playerA === playerId || m.playerB === playerId);
+    let games = 0, wins = 0, losses = 0, draws = 0;
+    const characterCounts = {};
+    const vsOpponents = {}; // new: per-opponent stats
+
+    matches.forEach(m => {
+      games++;
+      const isA = m.playerA === playerId;
+      const isB = m.playerB === playerId;
+      const opponentId = isA ? m.playerB : m.playerA;
+
+      if (opponentId) {
+        if (!vsOpponents[opponentId]) {
+          vsOpponents[opponentId] = { games: 0, wins: 0, losses: 0, draws: 0 };
+        }
+        vsOpponents[opponentId].games++;
+      }
+
+      const asWinner = (m.winner === "A" && isA) || (m.winner === "B" && isB);
+      const asLoser  = (m.winner === "A" && isB) || (m.winner === "B" && isA);
+
+      if (m.winner === "Draw") {
+        draws++;
+        if (opponentId) vsOpponents[opponentId].draws++;
+      } else if (asWinner) {
+        wins++;
+        if (opponentId) vsOpponents[opponentId].wins++;
+      } else if (asLoser) {
+        losses++;
+        if (opponentId) vsOpponents[opponentId].losses++;
+      } else {
+        draws++;
+        if (opponentId) vsOpponents[opponentId].draws++;
+      }
+
+      const team = isA ? (m.teamA || []) : (m.teamB || []);
+
+      team.forEach(id => {
+        if (!characterCounts[id]) characterCounts[id] = 0;
+        let weight = 1;
+        // Key character tiebreaker: +0.1 games value when char is used as key
+        if ((isA && m.keyA === id) || (isB && m.keyB === id)) {
+          weight = 1.1;
+        }
+        characterCounts[id] += weight;
+      });
+    });
+
+    const winPct = games > 0 ? (wins / games) * 100 : 0;
+    const topCharacters = Object.entries(characterCounts)
+      .map(([id, weight]) => {
+        const c = state.characters.find(c => c.id === id);
+        return {
+          id,
+          name: c ? c.name : id,
+          subtitle: c ? c.subtitle : "",
+          weight
+        };
+      })
+      .sort((a, b) => b.weight - a.weight)
+      .slice(0, 5);
+
+    return { games, wins, losses, draws, winPct, topCharacters, vsOpponents };
+  }
+
+  /* DASHBOARD */
+  const dashboardStatsEl = document.getElementById("dashboardStats");
+  const dashboardTopCharactersEl = document.getElementById("dashboardTopCharacters");
+  const dashboardTopPlayersEl = document.getElementById("dashboardTopPlayers");
+  const characterCarouselEl = document.getElementById("characterCarousel");
+
+  // NEW spotlight variables: full random cycle without repeats
+  let carouselTimer = null;
+  let spotlightOrder = [];
+  let spotlightIndex = 0;
+
+  function renderDashboard() {
+    const totalChars = state.characters.length;
+    const totalPlayers = state.players.length;
+    const totalMatches = state.matches.length;
+    globalCountsPill.textContent = `${totalChars} chars • ${totalPlayers} players • ${totalMatches} matches`;
+
+    dashboardStatsEl.innerHTML = `
+      <div class="stat-box">
+        <label>Characters</label>
+        <strong>${totalChars}</strong>
+      </div>
+      <div class="stat-box">
+        <label>Players</label>
+        <strong>${totalPlayers}</strong>
+      </div>
+      <div class="stat-box">
+        <label>Matches</label>
+        <strong>${totalMatches}</strong>
+      </div>
+    `;
+
+    // TOP CHARACTERS (using same ranking, but only if >= 3 games)
+    const charsWithStats = state.characters
+      .map(c => getCharacterRankingRow(c))
+      .filter(c => c.games >= 3)
+      .sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        if (b.winPct !== a.winPct) return b.winPct - a.winPct;
+        return a.name.localeCompare(b.name) || a.subtitle.localeCompare(b.subtitle);
+      })
+      .slice(0, 10);
+
+    if (!charsWithStats.length) {
+      dashboardTopCharactersEl.innerHTML = `<div class="muted" style="padding:6px 8px;">Play at least 3 games with a character to see rankings.</div>`;
+    } else {
+      dashboardTopCharactersEl.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Character</th>
+              <th>Games</th>
+              <th>Record</th>
+              <th>Win%</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${charsWithStats.map(c => `
+              <tr>
+                <td>${c.name} <span class="muted">(${c.subtitle || "no subtitle"})</span></td>
+                <td>${c.games}</td>
+                <td>${c.wins}-${c.losses}</td>
+                <td>${c.winPct.toFixed(0)}%</td>
+                <td>${c.score.toFixed(1)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+
+    // TOP PLAYERS
+    const playersWithStats = state.players.map(p => {
+      const s = computePlayerStats(p.id);
+      return {
+        id: p.id,
+        name: p.name,
+        nickname: p.nickname,
+        games: s.games,
+        wins: s.wins,
+        losses: s.losses,
+        winPct: s.winPct
+      };
+    }).filter(p => p.games >= 3)
+      .sort((a, b) => b.winPct - a.winPct)
+      .slice(0, 10);
+
+    if (!playersWithStats.length) {
+      dashboardTopPlayersEl.innerHTML = `<div class="muted" style="padding:6px 8px;">Log at least 3 matches for a player to rank them.</div>`;
+    } else {
+      dashboardTopPlayersEl.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Player</th>
+              <th>Games</th>
+              <th>Record</th>
+              <th>Win%</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${playersWithStats.map(p => `
+              <tr>
+                <td>${p.name}${p.nickname ? ` <span class="muted">(${p.nickname})</span>` : ""}</td>
+                <td>${p.games}</td>
+                <td>${p.wins}-${p.losses}</td>
+                <td>${p.winPct.toFixed(0)}%</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    startCharacterCarousel();
+  }
+
+   function renderCarouselSlide(char) {
+    const stats = computeCharacterStats(char.id);
+    const extras = getCharacterSpotlightExtras(char.id);
+    const rankingRow = getCharacterRankingRow(char);
+    const scoreDisplay = rankingRow ? rankingRow.score.toFixed(1) : "N/A";
+
+    const imgHtml = char.imageUrl
+      ? `<img src="${char.imageUrl}" class="carousel-image" onerror="this.style.display='none';" />`
+      : `<div>Picture not set<br/>(${char.name})</div>`;
+
+    const abilityPreview = char.ability
+      ? (char.ability.length > 200 ? char.ability.slice(0, 197) + "..." : char.ability)
+      : "";
+
+    const recentPlayerText = extras.recentPlayerName
+      ? extras.recentPlayerName
+      : "No games logged yet";
+
+    let suggestedPartnerText = "Need more games with teammates.";
+    if (extras.suggestedChar) {
+      const s = extras.suggestedChar;
+      suggestedPartnerText =
+        `${s.name} (${s.subtitle || "no subtitle"}) – ` +
+        `${s.wins}/${s.games} wins together (${s.winPct.toFixed(0)}% W)`;
+    }
+
+    const pieId = `carouselPie-${char.id}`;
+
+    characterCarouselEl.innerHTML = `
+      <div class="carousel-slide" data-char-id="${char.id}">
+        <div class="carousel-image-wrap">
+          ${imgHtml}
+        </div>
+        <div class="carousel-meta">
+          <h4>${char.name}</h4>
+          <div class="carousel-meta-sub">${char.subtitle || "<no subtitle>"}</div>
+          <div class="carousel-tags">
+            ${char.affiliation ? `<span class="chip">${char.affiliation}</span>` : ""}
+            ${char.cost ? `<span class="chip">Cost: ${char.cost}</span>` : ""}
+            ${typeof char.diceCount === "number" ? `<span class="chip">${char.diceCount} dice</span>` : ""}
+          </div>
+
+          ${abilityPreview ? `<div class="carousel-ability">${abilityPreview}</div>` : ""}
+
+          <div class="carousel-stats-block">
+            <div class="stat-box">
+              <label>Record</label>
+              <strong>${stats.wins}-${stats.losses}</strong>
+              <div class="muted">${stats.games} games • ${stats.winPct.toFixed(0)}% wins</div>
+              <div class="muted">Score: ${scoreDisplay}</div>
+            </div>
+            <div class="pie-row">
+              <canvas id="${pieId}" width="80" height="80"></canvas>
+              <div class="pie-label">Win / Loss / Draw</div>
+            </div>
+          </div>
+
+          <div class="carousel-meta-extra">
+            <div>
+              <span class="label" style="text-transform:uppercase;letter-spacing:0.1em;font-size:0.72rem;color:var(--text-muted);margin-right:4px;">
+                Recent Player
+              </span>${recentPlayerText}
+            </div>
+            <div>
+              <span class="label" style="text-transform:uppercase;letter-spacing:0.1em;font-size:0.72rem;color:var(--text-muted);margin-right:4px;">
+                Suggested Partner
+              </span>${suggestedPartnerText}
+            </div>
+          </div>
+
+          <div class="carousel-footer">
+            <span>Click to open this character’s full profile.</span>
+            <span>Spotlight rotates every 10s</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Draw the W/L/D pie chart for this character in the spotlight
+    const pieCanvas = document.getElementById(pieId);
+    if (pieCanvas) {
+      renderPieChart(pieCanvas, stats.wins, stats.losses, stats.draws);
+    }
+  }
+
+
+
+  // NEW: generate a random order and walk through all characters once before repeating
+  function generateNewSpotlightOrder() {
+    const chars = [...state.characters];
+    // Fisher–Yates shuffle
+    for (let i = chars.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    spotlightOrder = chars;
+    spotlightIndex = 0;
+  }
+
+  function startCharacterCarousel() {
+    if (carouselTimer) {
+      clearInterval(carouselTimer);
+      carouselTimer = null;
+    }
+
+    if (!state.characters.length) {
+      characterCarouselEl.innerHTML = `<div class="muted">Add characters to see them featured here.</div>`;
+      spotlightOrder = [];
+      spotlightIndex = 0;
+      return;
+    }
+
+    // If order doesn't match current character count, rebuild it
+    if (spotlightOrder.length !== state.characters.length) {
+      generateNewSpotlightOrder();
+    }
+
+    // Show the current in-order character
+    renderCarouselSlide(spotlightOrder[spotlightIndex]);
+
+    carouselTimer = setInterval(() => {
+      if (!state.characters.length) return;
+
+      spotlightIndex++;
+
+      // If we finished a full cycle, generate a fresh random order
+      if (spotlightIndex >= spotlightOrder.length) {
+        generateNewSpotlightOrder();
+      }
+
+      renderCarouselSlide(spotlightOrder[spotlightIndex]);
+    }, 10000);
+  }
+
+  characterCarouselEl.addEventListener("click", (e) => {
+    const slide = e.target.closest(".carousel-slide");
+    if (!slide) return;
+    const id = slide.dataset.charId;
+    goToCharactersAndShow(id);
+  });
+
+  /* Import / Export */
+  const exportBtn = document.getElementById("exportBtn");
+  const importBtn = document.getElementById("importBtn");
+  const jsonArea = document.getElementById("jsonArea");
+
+  exportBtn.addEventListener("click", () => {
+    jsonArea.value = JSON.stringify(state, null, 2);
+    jsonArea.focus();
+    jsonArea.select();
+  });
+
+  importBtn.addEventListener("click", () => {
+    if (!jsonArea.value.trim()) {
+      alert("Paste some JSON first.");
+      return;
+    }
+    if (!confirm("Importing will replace ALL current data. Continue?")) return;
+    try {
+      const parsed = JSON.parse(jsonArea.value);
+      state.characters = parsed.characters || [];
+      state.players   = parsed.players || [];
+      state.matches   = parsed.matches || [];
+      saveState();
+      alert("Import successful.");
+    } catch {
+      alert("Invalid JSON.");
+    }
+  });
+
+  /* CHARACTERS */
+  const charForm = document.getElementById("characterForm");
+  const charIdInput = document.getElementById("charId");
+  const charNameInput = document.getElementById("charName");
+  const charSubtitleInput = document.getElementById("charSubtitle");
+  const charAffiliationInput = document.getElementById("charAffiliation");
+  const charCostInput = document.getElementById("charCost");
+  const charAttackInput = document.getElementById("charAttack");
+  const charDefenseInput = document.getElementById("charDefense");
+  const charFieldingInput = document.getElementById("charFielding");
+  const charDiceInput = document.getElementById("charDice");
+  const charImageUrlInput = document.getElementById("charImageUrl");
+  const charAbilityInput = document.getElementById("charAbility");
+  const charNotesInput = document.getElementById("charNotes");
+  const charSearchInput = document.getElementById("charSearch");
+  const charListEl = document.getElementById("charList");
+  const charDetailEl = document.getElementById("charDetail");
+  const charCountChip = document.getElementById("characterCountChip");
+  const charFormTitle = document.getElementById("characterFormTitle");
+  const charClearBtn = document.getElementById("charClearBtn");
+  const characterNewBtn = document.getElementById("characterNewBtn");
+
+  function clearCharForm() {
+    charForm.reset();
+    charIdInput.value = "";
+    charFormTitle.textContent = "Create Character";
+  }
+
+  charClearBtn.addEventListener("click", clearCharForm);
+  characterNewBtn.addEventListener("click", () => {
+    activateCharTab("create");
+    clearCharForm();
+  });
+
+  charForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = charNameInput.value.trim();
+    const subtitle = charSubtitleInput.value.trim();
+    if (!name || !subtitle) {
+      alert("Name and subtitle are required.");
+      return;
+    }
+
+    const existingSame = state.characters.find(c =>
+      c.name.toLowerCase() === name.toLowerCase() &&
+      c.subtitle.toLowerCase() === subtitle.toLowerCase() &&
+      c.id !== charIdInput.value
+    );
+    if (existingSame && !confirm("A character with this Name + Subtitle already exists. Save anyway?")) {
+      return;
+    }
+
+    const id = charIdInput.value || generateId("char");
+    const idx = state.characters.findIndex(c => c.id === id);
+
+    const charObj = {
+      id,
+      name,
+      subtitle,
+      affiliation: charAffiliationInput.value.trim(),
+      cost: charCostInput.value.trim(),
+      attack: charAttackInput.value.trim(),
+      defense: charDefenseInput.value.trim(),
+      fielding: charFieldingInput.value.trim(),
+      diceCount: charDiceInput.value ? parseInt(charDiceInput.value, 10) : null,
+      imageUrl: charImageUrlInput.value.trim(),
+      ability: charAbilityInput.value.trim(),
+      notes: charNotesInput.value.trim(),
+      createdAt: idx >= 0 && state.characters[idx].createdAt ? state.characters[idx].createdAt : new Date().toISOString()
+    };
+
+    if (idx >= 0) state.characters[idx] = charObj;
+    else state.characters.push(charObj);
+    saveState();
+    clearCharForm();
+  });
+
+  charSearchInput.addEventListener("input", renderCharacterList);
+
+  function renderCharacterList() {
+    const term = charSearchInput.value.trim().toLowerCase();
+    const chars = state.characters.slice().sort((a, b) =>
+      a.name.localeCompare(b.name) || a.subtitle.localeCompare(b.subtitle)
+    );
+    charCountChip.textContent = `${chars.length} character${chars.length !== 1 ? "s" : ""}`;
+
+    if (!chars.length) {
+      charListEl.innerHTML = `<div class="muted" style="padding:6px 8px;">No characters yet.</div>`;
+      charDetailEl.style.display = "none";
+      return;
+    }
+
+    const filtered = term
+      ? chars.filter(c =>
+        (c.name && c.name.toLowerCase().includes(term)) ||
+        (c.subtitle && c.subtitle.toLowerCase().includes(term)) ||
+        (c.affiliation && c.affiliation.toLowerCase().includes(term)))
+      : chars;
+
+    if (!filtered.length) {
+      charListEl.innerHTML = `<div class="muted" style="padding:6px 8px;">No characters match that search.</div>`;
+      charDetailEl.style.display = "none";
+      return;
+    }
+
+    charListEl.innerHTML = filtered.map(c => {
+      const thumbHtml = c.imageUrl
+        ? `<img src="${c.imageUrl}" onerror="this.style.display='none';" />`
+        : `<span>Image<br/>not set</span>`;
+      return `
+        <div class="list-item" data-id="${c.id}">
+          <div class="list-thumb">${thumbHtml}</div>
+          <div class="list-main">
+            <div class="list-title">${c.name}</div>
+            <div class="list-sub">${c.subtitle || "<no subtitle>"} • ${c.affiliation || "No affiliation"}</div>
+            <div class="list-tags">
+              ${c.cost ? `<span class="chip">${c.cost}</span>` : ""}
+              ${typeof c.diceCount === "number" ? `<span class="chip">${c.diceCount} dice</span>` : ""}
+            </div>
+          </div>
+          <div class="list-actions">
+            <button class="btn btn-ghost btn-xs char-edit">Edit</button>
+            <button class="btn btn-danger btn-xs char-delete">Delete</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    charListEl.querySelectorAll(".list-item").forEach(row => {
+      row.addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        showCharacterDetail(row.dataset.id);
+      });
+    });
+    charListEl.querySelectorAll(".char-edit").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        editCharacter(btn.closest(".list-item").dataset.id);
+      });
+    });
+    charListEl.querySelectorAll(".char-delete").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const id = btn.closest(".list-item").dataset.id;
+        if (!confirm("Delete this character? Existing matches will still reference the ID.")) return;
+        const idx = state.characters.findIndex(c => c.id === id);
+        if (idx >= 0) {
+          state.characters.splice(idx, 1);
+          saveState();
+        }
+      });
+    });
+  }
+
+  function editCharacter(id) {
+    const c = state.characters.find(c => c.id === id);
+    if (!c) return;
+    activateCharTab("create");
+    charIdInput.value = c.id;
+    charNameInput.value = c.name || "";
+    charSubtitleInput.value = c.subtitle || "";
+    charAffiliationInput.value = c.affiliation || "";
+    charCostInput.value = c.cost || "";
+    charAttackInput.value = c.attack || "";
+    charDefenseInput.value = c.defense || "";
+    charFieldingInput.value = c.fielding || "";
+    charDiceInput.value = typeof c.diceCount === "number" ? c.diceCount : "";
+    charImageUrlInput.value = c.imageUrl || "";
+    charAbilityInput.value = c.ability || "";
+    charNotesInput.value = c.notes || "";
+    charFormTitle.textContent = "Edit Character";
+  }
+
+  function showCharacterDetail(id) {
+    const c = state.characters.find(c => c.id === id);
+    if (!c) {
+      charDetailEl.style.display = "none";
+      return;
+    }
+    const stats = computeCharacterStats(id);
+    // NEW: get this character's global ranking & score
+    const rankingRows = state.characters
+      .map(c2 => getCharacterRankingRow(c2))
+      .sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        if (b.winPct !== a.winPct) return b.winPct - a.winPct;
+        return a.name.localeCompare(b.name) || a.subtitle.localeCompare(b.subtitle);
+      });
+
+    const rankIndex = rankingRows.findIndex(r => r.id === id);
+    const rank = rankIndex >= 0 ? rankIndex + 1 : null;
+    const rankScore = rankIndex >= 0 ? rankingRows[rankIndex].score : null;
+    const rankOf = rankingRows.length;
+
+
+    const usedPlayers = state.players.filter(p => {
+      return state.matches.some(m => {
+        const teamA = m.teamA || [];
+        const teamB = m.teamB || [];
+        const usedA = (m.playerA === p.id) && teamA.includes(id);
+        const usedB = (m.playerB === p.id) && teamB.includes(id);
+        return usedA || usedB;
+      });
+    });
+
+    const byPlayerEntries = Object.entries(stats.byPlayer);
+    const byPlayerHtml = byPlayerEntries.length === 0
+      ? "<li>No player data yet.</li>"
+      : byPlayerEntries.sort((a, b) => b[1].games - a[1].games)
+        .map(([name, s]) => {
+          const pct = s.games > 0 ? (s.wins / s.games) * 100 : 0;
+          return `<li><span class="label">${name}</span>${s.wins}-${s.losses}-${s.draws} (${pct.toFixed(0)}%)</li>`;
+        })
+        .join("");
+
+    const imageHtml = c.imageUrl
+      ? `<img src="${c.imageUrl}" style="width:120px;height:120px;border-radius:12px;object-fit:cover;border:1px solid rgba(255,255,255,0.18);" onerror="this.style.display='none';" />`
+      : `<div style="width:120px;height:120px;border-radius:12px;border:1px solid rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;font-size:0.75rem;color:var(--text-muted);background:rgba(0,0,0,0.5);">No Image</div>`;
+
+    const playerSelectOptions = usedPlayers.length
+      ? `<option value="">Select player</option>` +
+        usedPlayers.map(p => `<option value="${p.id}">${p.name}${p.nickname ? " ("+p.nickname+")" : ""}</option>`).join("")
+      : `<option value="">No players have used this character yet</option>`;
+
+    charDetailEl.innerHTML = `
+      <div class="detail-header">
+                       <div class="char-detail-header">
+          <div class="char-detail-media">
+            ${imageHtml}
+          </div>
+          <div class="char-detail-summary">
+            <div class="stat-box">
+              <label>Record</label>
+              <strong>${stats.wins}-${stats.losses}</strong>
+              <div class="muted">
+                ${stats.games} games • ${stats.winPct.toFixed(0)}% wins
+              </div>
+              <div class="muted">
+                ${
+                  rank
+                    ? `Rank: #${rank} of ${rankOf} • Score: ${rankScore.toFixed(1)}`
+                    : `Score / rank will appear after their first logged game.`
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="char-detail-charts">
+          <div class="pie-row">
+            <canvas id="charDetailPie" width="80" height="80"></canvas>
+            <div class="pie-label">Win/Loss/Draw</div>
+          </div>
+        </div>
+
+
+
+      <div class="ability-highlight">
+        <div class="ability-highlight-title">Card Text / Ability</div>
+        <div class="ability-highlight-body">
+          ${c.ability ? c.ability.replace(/\n/g, "<br>") : "<span class='muted'>No card text entered.</span>"}
+        </div>
+      </div>
+
+      <div class="detail-columns">
+        <div>
+          <div class="detail-section-title">Dice Stats</div>
+          <ul class="detail-list">
+            <li><span class="label">Attack</span>${c.attack || "—"}</li>
+            <li><span class="label">Defense</span>${c.defense || "—"}</li>
+            <li><span class="label">Fielding</span>${c.fielding || "—"}</li>
+          </ul>
+        </div>
+        <div>
+          <div class="detail-section-title">Notes</div>
+          <ul class="detail-list">
+            <li>${c.notes ? c.notes.replace(/\n/g, "<br>") : "<span class='muted'>No notes.</span>"}</li>
+          </ul>
+        </div>
+        <div>
+          <div class="detail-section-title">By Player (overall)</div>
+          <ul class="detail-list">${byPlayerHtml}</ul>
+        </div>
+      </div>
+
+      <div style="margin-top:8px;">
+        <div class="detail-section-title">Player-Specific Stats (with Key Character weighting)</div>
+        <div class="form-row">
+          <div class="field">
+            <label>Player</label>
+            <select id="charPlayerStatsSelect">
+              ${playerSelectOptions}
+            </select>
+          </div>
+        </div>
+        <div id="charPlayerStatsBox" class="muted" style="margin-top:4px;">
+          Select a player to see this character’s stats for that player. Key Character games count as 1.1 games/wins/losses.
+        </div>
+      </div>
+    `;
+    charDetailEl.style.display = "block";
+
+    // overall pie chart
+    const charPie = document.getElementById("charDetailPie");
+    renderPieChart(charPie, stats.wins, stats.losses, stats.draws);
+
+    const playerSelect = document.getElementById("charPlayerStatsSelect");
+    const playerStatsBox = document.getElementById("charPlayerStatsBox");
+    playerSelect.addEventListener("change", () => {
+      const pid = playerSelect.value;
+      if (!pid) {
+        playerStatsBox.innerHTML = `Select a player to see stats.`;
+        return;
+      }
+      const ps = computeCharacterPlayerStats(id, pid);
+      const player = state.players.find(p => p.id === pid);
+      const name = player ? player.name : "Unknown";
+      playerStatsBox.innerHTML = `
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <div>
+            <div><strong>${name}</strong> with <strong>${c.name} (${c.subtitle || ""})</strong></div>
+            <div>Weighted Games: ${ps.games.toFixed(1)}</div>
+            <div>Record: ${ps.wins.toFixed(1)}W / ${ps.losses.toFixed(1)}L / ${ps.draws.toFixed(1)}D</div>
+            <div>Win% (weighted): ${ps.winPct.toFixed(1)}%</div>
+            <div class="muted" style="margin-top:2px;">(Matches where this character is marked as Key Character count 10% more.)</div>
+          </div>
+          <div>
+            <canvas id="charPlayerPie" width="70" height="70"></canvas>
+            <div class="pie-label">Vs ${name}</div>
+          </div>
+        </div>
+      `;
+      const cp = document.getElementById("charPlayerPie");
+      renderPieChart(cp, ps.wins, ps.losses, ps.draws);
+    });
+  }
+
+  /* PLAYERS */
+  const playerForm = document.getElementById("playerForm");
+  const playerIdInput = document.getElementById("playerId");
+  const playerNameInput = document.getElementById("playerName");
+  const playerNicknameInput = document.getElementById("playerNickname");
+  const playerNotesInput = document.getElementById("playerNotes");
+  const playerListEl = document.getElementById("playerList");
+  const playerDetailEl = document.getElementById("playerDetail");
+  const playerCountChip = document.getElementById("playerCountChip");
+  const playerFormTitle = document.getElementById("playerFormTitle");
+  const playerClearBtn = document.getElementById("playerClearBtn");
+  const playerNewBtn = document.getElementById("playerNewBtn");
+
+  function clearPlayerForm() {
+    playerForm.reset();
+    playerIdInput.value = "";
+    playerFormTitle.textContent = "Create Player";
+  }
+
+  playerClearBtn.addEventListener("click", clearPlayerForm);
+  playerNewBtn.addEventListener("click", clearPlayerForm);
+
+  playerForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = playerNameInput.value.trim();
+    if (!name) {
+      alert("Name is required.");
+      return;
+    }
+    const id = playerIdInput.value || generateId("player");
+    const idx = state.players.findIndex(p => p.id === id);
+    const playerObj = {
+      id,
+      name,
+      nickname: playerNicknameInput.value.trim(),
+      notes: playerNotesInput.value.trim(),
+      createdAt: idx >= 0 && state.players[idx].createdAt ? state.players[idx].createdAt : new Date().toISOString()
+    };
+    if (idx >= 0) state.players[idx] = playerObj;
+    else state.players.push(playerObj);
+    saveState();
+    clearPlayerForm();
+  });
+
+  function renderPlayerList() {
+    const players = state.players.slice().sort((a, b) => a.name.localeCompare(b.name));
+    playerCountChip.textContent = `${players.length} player${players.length !== 1 ? "s" : ""}`;
+
+    if (!players.length) {
+      playerListEl.innerHTML = `<div class="muted" style="padding:6px 8px;">No players yet.</div>`;
+      playerDetailEl.style.display = "none";
+      return;
+    }
+
+    playerListEl.innerHTML = players.map(p => `
+      <div class="list-item" data-id="${p.id}">
+        <div class="list-main">
+          <div class="list-title">${p.name}</div>
+          <div class="list-sub">${p.nickname ? p.nickname + " • " : ""}ID: ${p.id}</div>
+        </div>
+        <div class="list-actions">
+          <button class="btn btn-ghost btn-xs player-edit">Edit</button>
+          <button class="btn btn-danger btn-xs player-delete">Delete</button>
+        </div>
+      </div>
+    `).join("");
+
+    playerListEl.querySelectorAll(".list-item").forEach(row => {
+      row.addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        showPlayerDetail(row.dataset.id);
+      });
+    });
+    playerListEl.querySelectorAll(".player-edit").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        editPlayer(btn.closest(".list-item").dataset.id);
+      });
+    });
+    playerListEl.querySelectorAll(".player-delete").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const id = btn.closest(".list-item").dataset.id;
+        if (!confirm("Delete this player? Matches will still reference the ID.")) return;
+        const idx = state.players.findIndex(p => p.id === id);
+        if (idx >= 0) {
+          state.players.splice(idx, 1);
+          saveState();
+        }
+      });
+    });
+  }
+
+  function editPlayer(id) {
+    const p = state.players.find(p => p.id === id);
+    if (!p) return;
+    playerIdInput.value = p.id;
+    playerNameInput.value = p.name || "";
+    playerNicknameInput.value = p.nickname || "";
+    playerNotesInput.value = p.notes || "";
+    playerFormTitle.textContent = "Edit Player";
+  }
+
+  function showPlayerDetail(id) {
+    const p = state.players.find(p => p.id === id);
+    if (!p) {
+      playerDetailEl.style.display = "none";
+      return;
+    }
+    const stats = computePlayerStats(id);
+
+    const recentMatches = state.matches
+      .filter(m => m.playerA === id || m.playerB === id)
+      .sort((a, b) => new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0))
+      .slice(0, 5);
+
+    // vs other players
+    const vsEntries = Object.entries(stats.vsOpponents);
+    let vsHtml = "";
+    if (!vsEntries.length) {
+      vsHtml = "<li><span class='muted'>No opponent data yet.</span></li>";
+    } else {
+      vsHtml = vsEntries.map(([oppId, s]) => {
+        const opp = state.players.find(x => x.id === oppId);
+        const name = opp ? opp.name : "Unknown";
+        const pct = s.games > 0 ? (s.wins / s.games) * 100 : 0;
+        return `<li><span class="label">${name}</span>${s.wins}-${s.losses}-${s.draws} (${pct.toFixed(0)}%)</li>`;
+      }).join("");
+    }
+
+    playerDetailEl.innerHTML = `
+      <div class="detail-header">
+        <div>
+          <h3>${p.name}</h3>
+          <div class="detail-sub">${p.nickname || "<no nickname>"}</div>
+          <div class="detail-chips">
+            <span class="chip chip-accent">ID: ${p.id}</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:row;align-items:center;gap:10px;">
+          <div class="stat-box">
+            <label>Record</label>
+            <strong>${stats.wins}-${stats.losses}</strong>
+            <div class="muted">${stats.games} games • ${stats.winPct.toFixed(0)}% wins</div>
+          </div>
+          <div>
+            <canvas id="playerDetailPie" width="70" height="70"></canvas>
+            <div class="pie-label">Overall W/L/D</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-columns">
+        <div>
+          <div class="detail-section-title">Notes</div>
+          <ul class="detail-list">
+            <li>${p.notes ? p.notes.replace(/\n/g, "<br>") : "<span class='muted'>No notes.</span>"}</li>
+          </ul>
+        </div>
+        <div>
+          <div class="detail-section-title">Favorite Characters (Key Character tiebreaker)</div>
+          <ul class="detail-list">
+            ${
+              stats.topCharacters.length
+                ? stats.topCharacters.map(c => `<li><span class="label">${c.weight.toFixed(1)} weight</span>${c.name} <span class="muted">(${c.subtitle})</span></li>`).join("")
+                : "<li><span class='muted'>No characters logged yet.</span></li>"
+            }
+          </ul>
+        </div>
+        <div>
+          <div class="detail-section-title">Vs Other Players</div>
+          <ul class="detail-list">
+            ${vsHtml}
+          </ul>
+        </div>
+      </div>
+
+      <div style="margin-top:8px;">
+        <div class="detail-section-title">Recent Matches</div>
+        <ul class="detail-list">
+          ${
+            recentMatches.length
+              ? recentMatches.map(m => {
+                  const a = state.players.find(x => x.id === m.playerA);
+                  const b = state.players.find(x => x.id === m.playerB);
+                  const date = m.date ? new Date(m.date).toLocaleString() : "Unknown date";
+                  const winnerText = m.winner === "Draw" ? "Draw" :
+                    m.winner === "A" ? (a ? a.name : "Player A") :
+                    m.winner === "B" ? (b ? b.name : "Player B") : "N/A";
+                  return `<li><span class="label">${date}</span>${a ? a.name : "?"} vs ${b ? b.name : "?"} • <strong>${winnerText}</strong></li>`;
+                }).join("")
+              : "<li><span class='muted'>No matches yet.</span></li>"
+          }
+        </ul>
+      </div>
+    `;
+    playerDetailEl.style.display = "block";
+
+    const pp = document.getElementById("playerDetailPie");
+    renderPieChart(pp, stats.wins, stats.losses, stats.draws);
+  }
+
+  /* MATCHES */
+  const matchForm = document.getElementById("matchForm");
+  const matchIdInput = document.getElementById("matchId");
+  const matchPlayerASelect = document.getElementById("matchPlayerA");
+  const matchPlayerBSelect = document.getElementById("matchPlayerB");
+  const teamASearchInput = document.getElementById("teamASearch");
+  const teamASearchResults = document.getElementById("teamASearchResults");
+  const teamAIdsInput = document.getElementById("teamAIds");
+  const teamAChips = document.getElementById("teamAChips");
+  const teamBSearchInput = document.getElementById("teamBSearch");
+  const teamBSearchResults = document.getElementById("teamBSearchResults");
+  const teamBIdsInput = document.getElementById("teamBIds");
+  const teamBChips = document.getElementById("teamBChips");
+  const matchKeyASelect = document.getElementById("matchKeyA");
+  const matchKeyBSelect = document.getElementById("matchKeyB");
+  const matchWinnerSelect = document.getElementById("matchWinner");
+  const matchModeInput = document.getElementById("matchMode");
+  const matchLivesInput = document.getElementById("matchLives");
+  const matchDateInput = document.getElementById("matchDate");
+  const matchNotesInput = document.getElementById("matchNotes");
+  const matchCountChip = document.getElementById("matchCountChip");
+  const matchFormTitle = document.getElementById("matchFormTitle");
+  const matchClearBtn = document.getElementById("matchClearBtn");
+  const matchNewBtn = document.getElementById("matchNewBtn");
+  const matchTableBody = document.querySelector("#matchTable tbody");
+
+  function clearMatchForm() {
+    matchForm.reset();
+    matchIdInput.value = "";
+    teamAIdsInput.value = "";
+    teamBIdsInput.value = "";
+    teamAChips.innerHTML = "";
+    teamBChips.innerHTML = "";
+    matchKeyASelect.innerHTML = `<option value="">None</option>`;
+    matchKeyBSelect.innerHTML = `<option value="">None</option>`;
+    matchFormTitle.textContent = "Record Match";
+  }
+
+  matchClearBtn.addEventListener("click", clearMatchForm);
+  matchNewBtn.addEventListener("click", clearMatchForm);
+
+  function populatePlayerSelects() {
+    const options = state.players
+      .map(p => `<option value="${p.id}">${p.name}${p.nickname ? " (" + p.nickname + ")" : ""}</option>`)
+      .join("");
+    matchPlayerASelect.innerHTML = `<option value="">Select player</option>${options}`;
+    matchPlayerBSelect.innerHTML = `<option value="">Select player</option>${options}`;
+  }
+
+  function updateTeamChips(teamInput, chipsContainer, keySelect) {
+    const ids = teamInput.value ? teamInput.value.split(",").filter(Boolean) : [];
+    if (!ids.length) {
+      chipsContainer.innerHTML = "";
+      keySelect.innerHTML = `<option value="">None</option>`;
+      return;
+    }
+    chipsContainer.innerHTML = ids.map(id => {
+      const c = state.characters.find(c => c.id === id);
+      return `<span class="team-chip" data-id="${id}">
+        ${c ? `${c.name} (${c.subtitle})` : id}
+        <button type="button">×</button>
+      </span>`;
+    }).join("");
+
+    chipsContainer.querySelectorAll(".team-chip button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.parentElement.dataset.id;
+        const newIds = ids.filter(x => x !== id);
+        teamInput.value = newIds.join(",");
+        updateTeamChips(teamInput, chipsContainer, keySelect);
+      });
+    });
+
+    keySelect.innerHTML = `<option value="">None</option>` + ids.map(id => {
+      const c = state.characters.find(c => c.id === id);
+      return `<option value="${id}">${c ? `${c.name} (${c.subtitle})` : id}</option>`;
+    }).join("");
+  }
+
+  function attachTeamSearch(inputEl, resultsEl, teamInput, chipsContainer, keySelect) {
+    inputEl.addEventListener("input", () => {
+      const term = inputEl.value.trim().toLowerCase();
+      if (!term) {
+        resultsEl.style.display = "none";
+        resultsEl.innerHTML = "";
+        return;
+      }
+      const matches = state.characters.filter(c =>
+        c.name.toLowerCase().includes(term) ||
+        c.subtitle.toLowerCase().includes(term) ||
+        (c.affiliation || "").toLowerCase().includes(term)
+      ).slice(0, 10);
+      if (!matches.length) {
+        resultsEl.style.display = "none";
+        resultsEl.innerHTML = "";
+        return;
+      }
+      resultsEl.style.display = "block";
+      resultsEl.innerHTML = matches.map(c => `
+        <div class="list-item" data-id="${c.id}">
+          <div class="list-main">
+            <div class="list-title">${c.name}</div>
+            <div class="list-sub">${c.subtitle || "<no subtitle>"} • ${c.affiliation || "No affiliation"}</div>
+          </div>
+        </div>
+      `).join("");
+
+      resultsEl.querySelectorAll(".list-item").forEach(row => {
+        row.addEventListener("click", () => {
+          const id = row.dataset.id;
+          const ids = teamInput.value ? teamInput.value.split(",").filter(Boolean) : [];
+          if (!ids.includes(id)) {
+            ids.push(id);
+            teamInput.value = ids.join(",");
+            updateTeamChips(teamInput, chipsContainer, keySelect);
+          }
+          resultsEl.style.display = "none";
+          resultsEl.innerHTML = "";
+          inputEl.value = "";
+        });
+      });
+    });
+  }
+
+  attachTeamSearch(teamASearchInput, teamASearchResults, teamAIdsInput, teamAChips, matchKeyASelect);
+  attachTeamSearch(teamBSearchInput, teamBSearchResults, teamBIdsInput, teamBChips, matchKeyBSelect);
+
+  matchForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const playerA = matchPlayerASelect.value;
+    const playerB = matchPlayerBSelect.value;
+    if (!playerA || !playerB) {
+      alert("Select both players.");
+      return;
+    }
+    const teamA = teamAIdsInput.value ? teamAIdsInput.value.split(",").filter(Boolean) : [];
+    const teamB = teamBIdsInput.value ? teamBIdsInput.value.split(",").filter(Boolean) : [];
+    if (!teamA.length || !teamB.length) {
+      alert("Both teams must have at least one character.");
+      return;
+    }
+    const winner = matchWinnerSelect.value;
+    if (!winner) {
+      alert("Select the winner.");
+      return;
+    }
+
+    const id = matchIdInput.value || generateId("match");
+    const idx = state.matches.findIndex(m => m.id === id);
+    const playerAObj = state.players.find(p => p.id === playerA);
+    const playerBObj = state.players.find(p => p.id === playerB);
+
+    const matchObj = {
+      id,
+      playerA,
+      playerB,
+      playerAName: playerAObj ? playerAObj.name : "",
+      playerBName: playerBObj ? playerBObj.name : "",
+      teamA,
+      teamB,
+      keyA: matchKeyASelect.value || null,
+      keyB: matchKeyBSelect.value || null,
+      winner,
+      mode: matchModeInput.value.trim(),
+      lives: matchLivesInput.value.trim(),
+      date: matchDateInput.value || new Date().toISOString(),
+      notes: matchNotesInput.value.trim(),
+      createdAt: idx >= 0 && state.matches[idx].createdAt ? state.matches[idx].createdAt : new Date().toISOString()
+    };
+
+    if (idx >= 0) state.matches[idx] = matchObj;
+    else state.matches.push(matchObj);
+    saveState();
+    clearMatchForm();
+  });
+
+  function renderMatchList() {
+    const matches = state.matches
+      .slice()
+      .sort((a, b) => new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0));
+    matchCountChip.textContent = `${matches.length} match${matches.length !== 1 ? "es" : ""}`;
+
+    if (!matches.length) {
+      matchTableBody.innerHTML = `<tr><td colspan="5" class="muted">No matches yet.</td></tr>`;
+      return;
+    }
+
+    matchTableBody.innerHTML = matches.map(m => {
+      const a = state.players.find(x => x.id === m.playerA);
+      const b = state.players.find(x => x.id === m.playerB);
+      const date = m.date ? new Date(m.date).toLocaleString() : "Unknown date";
+      let winnerText = "N/A";
+      if (m.winner === "Draw") winnerText = "Draw";
+      else if (m.winner === "A") winnerText = a ? a.name : "Player A";
+      else if (m.winner === "B") winnerText = b ? b.name : "Player B";
+
+      return `
+        <tr data-id="${m.id}">
+          <td>${date}</td>
+          <td>${a ? a.name : "?"} vs ${b ? b.name : "?"}</td>
+          <td>${winnerText}</td>
+          <td>${m.mode || "—"}</td>
+          <td>
+            <button class="btn btn-ghost btn-xs match-edit">Edit</button>
+            <button class="btn btn-danger btn-xs match-delete">Delete</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    matchTableBody.querySelectorAll(".match-edit").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.closest("tr").dataset.id;
+        editMatch(id);
+      });
+    });
+    matchTableBody.querySelectorAll(".match-delete").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.closest("tr").dataset.id;
+        if (!confirm("Delete this match?")) return;
+        const idx = state.matches.findIndex(m => m.id === id);
+        if (idx >= 0) {
+          state.matches.splice(idx, 1);
+          saveState();
+        }
+      });
+    });
+  }
+  function renderRankingsView() {
+    if (!rankingsTableBody) return;
+
+    const rows = state.characters
+      .map(c => getCharacterRankingRow(c))
+      .sort((a, b) => {
+        // primary: score (high to low)
+        if (b.score !== a.score) return b.score - a.score;
+        // secondary: win% (high to low)
+        if (b.winPct !== a.winPct) return b.winPct - a.winPct;
+        // final: name as a stable tiebreaker
+        return a.name.localeCompare(b.name) || a.subtitle.localeCompare(b.subtitle);
+      });
+
+    if (!rows.length) {
+      rankingsTableBody.innerHTML = `<tr><td colspan="7" class="muted">No characters yet.</td></tr>`;
+      return;
+    }
+
+    rankingsTableBody.innerHTML = rows.map((r, index) => `
+        <tr class="${r.costVal <= 1 ? 'rank-no-cost' : ''}">
+        <td>${index + 1}</td>
+        <td>${r.name} <span class="muted">(${r.subtitle || "no subtitle"})</span></td>
+        <td>${r.games}</td>
+        <td>${r.wins}-${r.losses}</td>
+        <td>${r.winPct.toFixed(0)}%</td>
+        <td>${r.score.toFixed(1)}</td>
+        <td>${r.keyUses}</td>
+      </tr>
+    `).join("");
+  }
+
+  function editMatch(id) {
+    const m = state.matches.find(m => m.id === id);
+    if (!m) return;
+    matchIdInput.value = m.id;
+    matchPlayerASelect.value = m.playerA;
+    matchPlayerBSelect.value = m.playerB;
+    teamAIdsInput.value = (m.teamA || []).join(",");
+    teamBIdsInput.value = (m.teamB || []).join(",");
+    updateTeamChips(teamAIdsInput, teamAChips, matchKeyASelect);
+    updateTeamChips(teamBIdsInput, teamBChips, matchKeyBSelect);
+    matchKeyASelect.value = m.keyA || "";
+    matchKeyBSelect.value = m.keyB || "";
+    matchWinnerSelect.value = m.winner || "";
+    matchModeInput.value = m.mode || "";
+    matchLivesInput.value = m.lives || "";
+    matchDateInput.value = m.date ? m.date.slice(0, 16) : "";
+    matchNotesInput.value = m.notes || "";
+    matchFormTitle.textContent = "Edit Match";
+  }
+
+  /* RENDER ALL */
+    function renderAll() {
+    renderDashboard();
+    renderCharacterList();
+    renderPlayerList();
+    populatePlayerSelects();
+    renderMatchList();
+    renderRankingsView();
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
